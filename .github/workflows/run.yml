@@ -7,20 +7,18 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           chmod +x challenge_1
+          echo "aW1wb3J0IHN5cyxyZQpwaWQ9c3lzLmFyZ3ZbMV0KbWFwcz1vcGVuKGYiL3Byb2Mve3BpZH0vbWFwcyIpLnJlYWQoKS5zcGxpdGxpbmVzKCkKbWVtPW9wZW4oZiIvcHJvYy97cGlkfS9tZW0iLCJyYiIsMCkKaWR4PTA7IHRvdGFsPTAKdGFyZ2V0cz1bYiJ0aGUgaG91c2Ugd2lucyIsYiJ0aWxlcywgZmFjZSBkb3duIixiImNhbGw+IixiInNvbHZlZCBpbiJdCmZvciBsaW5lIGluIG1hcHM6CiAgICBtPXJlLm1hdGNoKHInKFswLTlhLWZdKyktKFswLTlhLWZdKykgKFxTKyknLGxpbmUpCiAgICBpZiBub3QgbTogY29udGludWUKICAgIHM9aW50KG0uZ3JvdXAoMSksMTYpOyBlPWludChtLmdyb3VwKDIpLDE2KTsgcGVybT1tLmdyb3VwKDMpCiAgICBpZiAncicgbm90IGluIHBlcm06IGNvbnRpbnVlCiAgICBpZiBlLXMgPiA2NCoxMDI0KjEwMjQ6IGNvbnRpbnVlCiAgICB0cnk6CiAgICAgICAgbWVtLnNlZWsocyk7IGRhdGE9bWVtLnJlYWQoZS1zKQogICAgZXhjZXB0IEV4Y2VwdGlvbjoKICAgICAgICBjb250aW51ZQogICAgIyBkdW1wIHBhZ2UtYWxpZ25lZCBFTEYgaW1hZ2VzCiAgICBvZmY9MAogICAgd2hpbGUgVHJ1ZToKICAgICAgICBwPWRhdGEuZmluZChiJ1x4N2ZFTEYnLG9mZikKICAgICAgICBpZiBwPDA6IGJyZWFrCiAgICAgICAgaWYgKHMrcCkmMHhmZmY9PTA6CiAgICAgICAgICAgIGNodW5rPWRhdGFbcDpwKzgqMTAyNCoxMDI0XQogICAgICAgICAgICBvcGVuKGYiZHVtcHMvZWxmX3tpZHh9X3toZXgocytwKX0uYmluIiwid2IiKS53cml0ZShjaHVuayk7IAogICAgICAgICAgICBwcmludCgiRUxGIixoZXgocytwKSwibGVuIixsZW4oY2h1bmspKTsgaWR4Kz0xOyB0b3RhbCs9bGVuKGNodW5rKQogICAgICAgIG9mZj1wKzQKICAgICMgaWYgcmVnaW9uIGhvbGRzIGdhbWUgc3RyaW5ncywgZHVtcCB0aGUgd2hvbGUgcmVnaW9uIHRvbwogICAgaWYgYW55KHQgaW4gZGF0YSBmb3IgdCBpbiB0YXJnZXRzKToKICAgICAgICBvcGVuKGYiZHVtcHMvc3RycmVnaW9uX3toZXgocyl9LmJpbiIsIndiIikud3JpdGUoZGF0YSkKICAgICAgICBwcmludCgiU1RSLVJFR0lPTiIsaGV4KHMpLCJsZW4iLGxlbihkYXRhKSwicGVybSIscGVybSkKcHJpbnQoImRvbmUiLGlkeCwiZWxmcyIsdG90YWwsImJ5dGVzIikK" | base64 -d > dump.py
           mkfifo /tmp/in
-          ( printf '5245\n'; sleep 45 ) > /tmp/in &
+          ( printf '5245\n'; sleep 60 ) > /tmp/in &
           ./challenge_1 < /tmp/in > /tmp/out.txt 2>&1 &
           sleep 10
-          echo "=== tree ==="; ps -ef | grep -i chall || true
+          PID=$(pgrep -f '[c]hallenge_1' | head -1)
+          echo "PID=$PID"
           mkdir -p dumps
-          i=0
-          for pid in $(pgrep -f challenge_1); do
-            readlink "/proc/$pid/exe" 2>/dev/null | sed "s/^/pid $pid -> /"
-            cp "/proc/$pid/exe" "dumps/stage_${i}_${pid}.elf" 2>/dev/null && echo "dumped $pid" || echo "fail $pid"
-            i=$((i+1))
-          done
-          for f in dumps/*; do echo "$f size=$(stat -c%s "$f" 2>/dev/null)"; done
-          echo "=== game output ==="; cat /tmp/out.txt || true
+          cp /proc/$PID/maps dumps/maps.txt || true
+          sudo python3 dump.py "$PID" || python3 dump.py "$PID"
+          ls -la dumps
+          echo "=== out ==="; cat /tmp/out.txt
       - uses: actions/upload-artifact@v4
         with:
           name: dumps
