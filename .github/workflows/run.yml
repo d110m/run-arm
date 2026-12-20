@@ -7,4 +7,21 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           chmod +x challenge_1
-          printf '5245\nl\n00\n01\n11\n22\n33\n44\n55\n66\n12\n34\n56\n' | timeout 60 ./challenge_1 || true
+          mkfifo /tmp/in
+          ( printf '5245\n'; sleep 45 ) > /tmp/in &
+          ./challenge_1 < /tmp/in > /tmp/out.txt 2>&1 &
+          sleep 10
+          echo "=== tree ==="; ps -ef | grep -i chall || true
+          mkdir -p dumps
+          i=0
+          for pid in $(pgrep -f challenge_1); do
+            readlink "/proc/$pid/exe" 2>/dev/null | sed "s/^/pid $pid -> /"
+            cp "/proc/$pid/exe" "dumps/stage_${i}_${pid}.elf" 2>/dev/null && echo "dumped $pid" || echo "fail $pid"
+            i=$((i+1))
+          done
+          for f in dumps/*; do echo "$f size=$(stat -c%s "$f" 2>/dev/null)"; done
+          echo "=== game output ==="; cat /tmp/out.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dumps
+          path: dumps/
