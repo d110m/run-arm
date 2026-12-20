@@ -7,4 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           chmod +x challenge_1
-          printf '5245\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\n' | timeout 90 ./challenge_1 || true
+          { echo 5245; for h in $(seq 1 40); do for m in 00 01 12 23 34 45; do echo l; echo "$m"; echo 0; done; done; } | timeout 150 ./challenge_1 > out.txt 2>&1 || true
+          echo "LINES: $(wc -l < out.txt)"
+          echo "=== interesting ==="; grep -iaE "flag|win|lose|congrat|correct|wrong|score|bank|round|again|house wins|played out|chips|bet" out.txt | sort | uniq -c | head -40
+          echo "=== tail ==="; tail -20 out.txt
