@@ -7,4 +7,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           chmod +x challenge_1
-          printf '5245\nl\nr\nl\nr\nl\nr\n' | timeout 90 ./challenge_1 || true
+          printf '5245\nl\n00\n01\n11\n22\n33\n44\n55\n66\n12\n34\n56\n' | timeout 60 ./challenge_1 || true
