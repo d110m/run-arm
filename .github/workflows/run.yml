@@ -7,24 +7,16 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e
+          sudo apt-get update -qq && sudo apt-get install -y -qq strace
           chmod +x challenge_1
-          cat > wr.b64 <<'EOF'
-          aW1wb3J0IHN5cyxyZSx0aW1lLGdsb2Isc3RydWN0CmxhdW5jaD1pbnQoc3lzLmFyZ3ZbMV0pOyBkdXI9ZmxvYXQoc3lzLmFyZ3ZbMl0pCkZQPXsweDMwMDoweDQwMmE5NCwweDMxMDoweDQwMmI5MCwweDMyMDoweDQwMmVhMCwweDMzMDoweDQwMmQxMH0Kc2lnPXN0cnVjdC5wYWNrKCc8UScsMHg0MDJhOTQpCmRlZiBmaW5kX2NoaWxkKCk6CiAgICBmb3Igc3QgaW4gZ2xvYi5nbG9iKCIvcHJvYy9bMC05XSovc3RhdHVzIik6CiAgICAgICAgdHJ5OnQ9b3BlbihzdCkucmVhZCgpCiAgICAgICAgZXhjZXB0OmNvbnRpbnVlCiAgICAgICAgdHI9cmUuc2VhcmNoKHInVHJhY2VyUGlkOlxzKyhcZCspJyx0KTtwaWQ9aW50KHN0LnNwbGl0KCcvJylbMl0pCiAgICAgICAgaWYgdHIgYW5kIGludCh0ci5ncm91cCgxKSk9PWxhdW5jaCBhbmQgcGlkIT1sYXVuY2g6cmV0dXJuIHBpZAogICAgcmV0dXJuIE5vbmUKY2hpbGQ9Tm9uZQpmb3IgXyBpbiByYW5nZSg0MDApOgogICAgY2hpbGQ9ZmluZF9jaGlsZCgpCiAgICBpZiBjaGlsZDpicmVhawogICAgdGltZS5zbGVlcCgwLjAyKQpwcmludCgiQ0hJTEQiLGNoaWxkKQppZiBub3QgY2hpbGQ6IHN5cy5leGl0KCkKZGVmIHdyZWdpb25zKHBpZCk6CiAgICBvPVtdCiAgICBmb3IgbGluZSBpbiBvcGVuKGYiL3Byb2Mve3BpZH0vbWFwcyIpOgogICAgICAgIG09cmUubWF0Y2gocicoWzAtOWEtZl0rKS0oWzAtOWEtZl0rKSAoXFMrKVxzK1xTK1xzK1xTK1xzK1xTK1xzKiguKiknLGxpbmUpCiAgICAgICAgaWYgbm90IG06Y29udGludWUKICAgICAgICBhPWludChtLmdyb3VwKDEpLDE2KTtiPWludChtLmdyb3VwKDIpLDE2KTtwZXJtPW0uZ3JvdXAoMyk7bmFtZT1tLmdyb3VwKDQpCiAgICAgICAgaWYgJ3cnIG5vdCBpbiBwZXJtOmNvbnRpbnVlCiAgICAgICAgaWYgYi1hPjY0KjEwMjQqMTAyNDpjb250aW51ZQogICAgICAgIGlmICdbJyBpbiBuYW1lIGFuZCAnaGVhcCcgbm90IGluIG5hbWUgYW5kICdzdGFjaycgbm90IGluIG5hbWU6Y29udGludWUKICAgICAgICBvLmFwcGVuZCgoYSxiKSkKICAgIHJldHVybiBvCm1lbT1vcGVuKGYiL3Byb2Mve2NoaWxkfS9tZW0iLCJyK2IiLDApCmJhc2U9Tm9uZQojIGZpbmQgYmFzZSBieSBzY2FubmluZyBmb3IgZm4tcHRyIHRhYmxlCmVuZD10aW1lLnRpbWUoKStkdXIKd3JvdGU9MAp3aGlsZSB0aW1lLnRpbWUoKTxlbmQ6CiAgICBpZiBiYXNlIGlzIE5vbmU6CiAgICAgICAgZm9yIGEsYiBpbiB3cmVnaW9ucyhjaGlsZCk6CiAgICAgICAgICAgIHRyeTptZW0uc2VlayhhKTtkYXRhPW1lbS5yZWFkKGItYSkKICAgICAgICAgICAgZXhjZXB0OmNvbnRpbnVlCiAgICAgICAgICAgIGk9MAogICAgICAgICAgICB3aGlsZSBUcnVlOgogICAgICAgICAgICAgICAgaj1kYXRhLmZpbmQoc2lnLGkpCiAgICAgICAgICAgICAgICBpZiBqPDA6YnJlYWsKICAgICAgICAgICAgICAgIGNhbmQ9YStqLTB4MzAwCiAgICAgICAgICAgICAgICAjIHZlcmlmeSBvdGhlciBwdHJzCiAgICAgICAgICAgICAgICBvaz1UcnVlCiAgICAgICAgICAgICAgICBmb3Igb2ZmLHZhbCBpbiBGUC5pdGVtcygpOgogICAgICAgICAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgICAgICAgICAgbWVtLnNlZWsoY2FuZCtvZmYpOyB2PXN0cnVjdC51bnBhY2soJzxRJyxtZW0ucmVhZCg4KSlbMF0KICAgICAgICAgICAgICAgICAgICBleGNlcHQ6IG9rPUZhbHNlO2JyZWFrCiAgICAgICAgICAgICAgICAgICAgaWYgdiE9dmFsOiBvaz1GYWxzZTticmVhawogICAgICAgICAgICAgICAgaWYgb2s6CiAgICAgICAgICAgICAgICAgICAgYmFzZT1jYW5kOyBwcmludCgiU1RBVEUgYmFzZSAweCV4IiViYXNlKTsgYnJlYWsKICAgICAgICAgICAgICAgIGk9aisxCiAgICAgICAgICAgIGlmIGJhc2U6IGJyZWFrCiAgICAgICAgaWYgYmFzZSBpcyBOb25lOiB0aW1lLnNsZWVwKDAuMDIpOyBjb250aW51ZQogICAgIyB3cml0ZSAxOCB0byBjb3VudGVyCiAgICB0cnk6CiAgICAgICAgbWVtLnNlZWsoYmFzZSsweDJlYyk7IG1lbS53cml0ZShzdHJ1Y3QucGFjaygnPEknLDE4KSk7IHdyb3RlKz0xCiAgICBleGNlcHQgRXhjZXB0aW9uIGFzIGU6CiAgICAgICAgcHJpbnQoIndyaXRlIGVyciIsZSk7IGJhc2U9Tm9uZQogICAgdGltZS5zbGVlcCgwLjAwMDUpCnByaW50KCJkb25lIHdyb3RlIix3cm90ZSwiYmFzZSIsaGV4KGJhc2UpIGlmIGJhc2UgZWxzZSBOb25lKQo=
-          EOF
-          base64 -d wr.b64 > writer.py
-          mkfifo /tmp/in
-          ./challenge_1 < /tmp/in > /tmp/gout.txt 2>&1 &
-          LAUNCH=$!
-          exec 3>/tmp/in
-          echo "LAUNCH=$LAUNCH"
-          sudo python3 writer.py "$LAUNCH" 25 > /tmp/wr.txt 2>&1 &
-          WP=$!
-          sleep 0.5
-          for line in 5245 l 00 0 l 01 0 l 12 0 l 23 0 l 34 0 l 45 0 l 00 0 l 01 0 l 12 0 l 23 0 l 34 0 l 45 0 l 00 0 l 01 0 l 12 0 l 23 0 l 34 0 l 45 0; do
-            printf '%s\n' "$line" >&3; sleep 0.25
-          done
-          sleep 2
-          exec 3>&-
-          wait $WP
-          echo "===== WRITER ====="; cat /tmp/wr.txt
-          echo "===== GAME ====="; cat /tmp/gout.txt
+          IN="5245\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\n"
+          printf "$IN" | timeout 40 strace -e trace=ptrace,process_vm_readv,process_vm_writev,wait4,pread64,pwrite64,kill,tgkill -s 64 -o /tmp/tr.txt ./challenge_1 > /tmp/gout.txt 2>/tmp/err.txt
+          echo "=== GAME OUT ==="; cat /tmp/gout.txt
+          echo "=== ERR ==="; tail -5 /tmp/err.txt
+          echo "=== TRACE lines: $(wc -l </tmp/tr.txt) ==="
+          echo "--- first 40 ---"; head -40 /tmp/tr.txt
+          echo "--- POKE/writev (what parent injects) ---"; grep -nE "POKE|writev" /tmp/tr.txt | head -80
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trace
+          path: /tmp/tr.txt
