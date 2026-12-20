@@ -7,11 +7,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e
+          sudo apt-get update -qq && sudo apt-get install -y -qq gdb
           chmod +x challenge_1
-          run() { echo "========== $1 =========="; printf "$2" | timeout 30 ./challenge_1 2>&1; echo; echo "--- exit $? ---"; }
-          run CHECK_call50 "5245\nl\n00\n50\nl\n01\n50\nl\n12\n50\nl\n23\n50\nl\n34\n50\nl\n45\n50\nl\n00\n50\nl\n01\n50\nl\n12\n50\nl\n23\n50\nl\n34\n50\nl\n45\n50\nl\n00\n50\nl\n01\n50\nl\n12\n50\nl\n23\n50\nl\n34\n50\nl\n45\n50\n"
-          run intmod100 "5245\nl\n00\n57\nl\n01\n11\nl\n12\n6\nl\n23\n92\nl\n34\n89\nl\n45\n11\nl\n00\n29\nl\n01\n56\nl\n12\n47\nl\n23\n17\nl\n34\n94\nl\n45\n14\nl\n00\n62\nl\n01\n36\nl\n12\n43\nl\n23\n96\nl\n34\n24\nl\n45\n64\n"
-          run first4BE "5245\nl\n00\n8\nl\n01\n75\nl\n12\n96\nl\n23\n64\nl\n34\n52\nl\n45\n39\nl\n00\n10\nl\n01\n5\nl\n12\n82\nl\n23\n19\nl\n34\n62\nl\n45\n35\nl\n00\n34\nl\n01\n96\nl\n12\n48\nl\n23\n40\nl\n34\n74\nl\n45\n98\n"
-          run first8LE "5245\nl\n00\n76\nl\n01\n70\nl\n12\n65\nl\n23\n33\nl\n34\n87\nl\n45\n58\nl\n00\n74\nl\n01\n99\nl\n12\n3\nl\n23\n29\nl\n34\n50\nl\n45\n16\nl\n00\n20\nl\n01\n95\nl\n12\n70\nl\n23\n63\nl\n34\n84\nl\n45\n48\n"
-          run firstbyte "5245\nl\n00\n0\nl\n01\n18\nl\n12\n85\nl\n23\n53\nl\n34\n47\nl\n45\n30\nl\n00\n26\nl\n01\n47\nl\n12\n35\nl\n23\n5\nl\n34\n62\nl\n45\n80\nl\n00\n44\nl\n01\n3\nl\n12\n18\nl\n23\n47\nl\n34\n76\nl\n45\n60\n"
-          run lastbyte "5245\nl\n00\n37\nl\n01\n23\nl\n12\n10\nl\n23\n92\nl\n34\n85\nl\n45\n55\nl\n00\n69\nl\n01\n4\nl\n12\n15\nl\n23\n73\nl\n34\n38\nl\n45\n2\nl\n00\n26\nl\n01\n72\nl\n12\n27\nl\n23\n24\nl\n34\n92\nl\n45\n4\n"
+          cat > g.b64 <<'EOF'
+          aW1wb3J0IGdkYiwgcmUsIG9zCm9zLm1ha2VkaXJzKCJkdW1wcyIsZXhpc3Rfb2s9VHJ1ZSkKc2Vlbj1zZXQoKTsgaWR4PVswXQpIRVg9cmUuY29tcGlsZShyYidbMC05YS1mXXs2NH0nKQpkZWYgcmVnKG4pOiByZXR1cm4gaW50KGdkYi5wYXJzZV9hbmRfZXZhbCgiJCIrbikpICYgMHhmZmZmZmZmZmZmZmZmZmZmCmRlZiBoYW5kbGUoKToKICAgIGlmIHJlZygieDAiKSE9MTogcmV0dXJuCiAgICB4MT1yZWcoIngxIik7IHgyPXJlZygieDIiKQogICAgaWYgeDI8PTAgb3IgeDI+ODE5MjogcmV0dXJuCiAgICBpbmY9Z2RiLnNlbGVjdGVkX2luZmVyaW9yKCkKICAgIHRyeTogYnVmPWJ5dGVzKGluZi5yZWFkX21lbW9yeSh4MSx4MikpCiAgICBleGNlcHQ6IHJldHVybgogICAgbT1IRVguc2VhcmNoKGJ1ZikKICAgIGlmIG5vdCBtOiByZXR1cm4KICAgIGg9bS5ncm91cCgwKS5kZWNvZGUoKQogICAgaWYgaCBpbiBzZWVuOiByZXR1cm4KICAgIHNlZW4uYWRkKGgpOyBpZHhbMF0rPTE7IG49aWR4WzBdOyBkZz1ieXRlcy5mcm9taGV4KGgpCiAgICBwcmludCgiUkVWRUFMIyVkICVzIiUobixoKSkKICAgIHBpZD1pbmYucGlkCiAgICBtYXBzPW9wZW4oIi9wcm9jLyVkL21hcHMiJXBpZCkucmVhZCgpLnNwbGl0bGluZXMoKQogICAgaWYgbj09MTogb3BlbigiZHVtcHMvbWFwcy50eHQiLCJ3Iikud3JpdGUoIlxuIi5qb2luKG1hcHMpKQogICAgZm9yIGxpbmUgaW4gbWFwczoKICAgICAgICBtbT1yZS5tYXRjaChyJyhbMC05YS1mXSspLShbMC05YS1mXSspIChcUyspXHMrXFMrXHMrXFMrXHMrXFMrXHMqKC4qKScsbGluZSkKICAgICAgICBpZiBub3QgbW06IGNvbnRpbnVlCiAgICAgICAgYT1pbnQobW0uZ3JvdXAoMSksMTYpOyBiPWludChtbS5ncm91cCgyKSwxNik7IHBlcm09bW0uZ3JvdXAoMyk7IG5hbWU9bW0uZ3JvdXAoNCkKICAgICAgICBpZiAndycgbm90IGluIHBlcm06IGNvbnRpbnVlCiAgICAgICAgc3o9Yi1hCiAgICAgICAgaWYgc3o+NjQqMTAyNCoxMDI0OiBjb250aW51ZQogICAgICAgIGlmICdbJyBpbiBuYW1lIGFuZCAnaGVhcCcgbm90IGluIG5hbWUgYW5kICdzdGFjaycgbm90IGluIG5hbWU6IGNvbnRpbnVlCiAgICAgICAgdHJ5OiBkYXRhPWJ5dGVzKGluZi5yZWFkX21lbW9yeShhLHN6KSkKICAgICAgICBleGNlcHQ6IGNvbnRpbnVlCiAgICAgICAgb2ZmPWRhdGEuZmluZChkZykKICAgICAgICBpZiBvZmY8MDogY29udGludWUKICAgICAgICBzPW1heCgwLG9mZi0xOTIpOyBlPW1pbihsZW4oZGF0YSksb2ZmKzE5MikKICAgICAgICBwcmludCgiICBkaWdlc3RAICV4KyV4IG9mZjB4JXggbmFtZT0lcyIlKGEsc3osb2ZmLG5hbWUgb3IgJy0nKSkKICAgICAgICBjaD1kYXRhW3M6ZV0KICAgICAgICBmb3IgaSBpbiByYW5nZSgwLGxlbihjaCksMzIpOgogICAgICAgICAgICBwcmludCgiICAgJTA4eDogJXMiJShzK2ksIGNoW2k6aSszMl0uaGV4KCkpKQogICAgICAgIG9wZW4oImR1bXBzL3IlZF8leC5iaW4iJShuLGEpLCJ3YiIpLndyaXRlKGRhdGEpCmdkYi5leGVjdXRlKCJzZXQgcGFnaW5hdGlvbiBvZmYiKQpnZGIuZXhlY3V0ZSgiY2F0Y2ggc3lzY2FsbCB3cml0ZSIpCnRyeTogZ2RiLmV4ZWN1dGUoInJ1biA8IC90bXAvaW4udHh0ID4gL3RtcC9nb3V0LnR4dCAyPiYxIikKZXhjZXB0IGdkYi5lcnJvciBhcyBlOiBwcmludCgicnVuIGVyciIsZSkKd2hpbGUgVHJ1ZToKICAgIHRyeTogaGFuZGxlKCkKICAgIGV4Y2VwdCBFeGNlcHRpb24gYXMgZTogcHJpbnQoImggZXJyIixlKQogICAgdHJ5OiBnZGIuZXhlY3V0ZSgiY29udGludWUiKQogICAgZXhjZXB0IGdkYi5lcnJvcjogYnJlYWsKcHJpbnQoIlRPVEFMIHJldmVhbHMgZHVtcGVkOiIsaWR4WzBdKQo=
+          EOF
+          base64 -d g.b64 > gdbdump.py
+          printf '5245\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\nl\n00\n0\nl\n01\n0\nl\n12\n0\nl\n23\n0\nl\n34\n0\nl\n45\n0\n' > /tmp/in.txt
+          mkdir -p dumps
+          sudo gdb -q -batch -x gdbdump.py --args ./challenge_1
+          echo "=== GAME OUTPUT ==="; cat /tmp/gout.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gdbdumps
+          path: dumps/
