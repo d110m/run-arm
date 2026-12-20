@@ -7,4 +7,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           chmod +x challenge_1
-          for i in $(seq 1 15); do echo 1; done | timeout 90 ./challenge_1 || true
+          printf '0123\n0 1 2 3\n0,1,2,3\n0000\n1111\n2222\n3333\n4444\n5555\n6666\n' | timeout 90 ./challenge_1 || true
